@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.n0d3xt-max.rog-g14-ga401-power",
+  "name": "ROG G14 (GA401) Power",
+  "version": "1.0.0",
+  "author": "n0d3xt-max",
+  "license": "MIT",
+  "description": "Power profiles, CPU boost, hybrid GPU, fan curves, and live telemetry for ASUS ROG Zephyrus G14 GA401 (tested on GA401IV)",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "ROG G14 Power",
+    "description": "Battery, power profile, CPU boost, hybrid graphics, telemetry, and fan curves for ASUS ROG G14 GA401",
+    "category": "Hardware",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
