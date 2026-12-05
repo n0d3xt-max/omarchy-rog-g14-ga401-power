@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -27,7 +28,7 @@ Panel {
   // With the percentage shown the button paints a text block wider than an
   // icon, so the open-panel mark takes the painted width instead of the
   // icon-sized fraction of the slot the fallback assumes.
-  readonly property real openPanelIndicatorWidth: showPercentage && !button.vertical ? button.glyphPaintedWidth : 0
+  readonly property real openPanelIndicatorWidth: showPercentage && !button.vertical ? button.paintedContentWidth : 0
   readonly property bool batteryPresent: {
     var device = UPower.displayDevice
     return !!(device && device.isPresent)
@@ -234,9 +235,9 @@ Panel {
 
   function loadColor(pct) {
     var n = Number(pct) || 0
-    if (n >= 80) return Util.alpha(Color.urgent, 0.9)
+    if (n >= 80) return Util.alpha(Commons.Color.urgent, 0.9)
     if (n >= 50) return Qt.rgba(0.9, 0.7, 0.2, 0.85)
-    return root.bar.foreground
+    return root.bar ? root.bar.foreground : Commons.Color.foreground
   }
 
   function modeLabel() {
@@ -275,7 +276,7 @@ Panel {
   }
 
   readonly property color batteryFillColor: {
-    return root.bar ? root.bar.foreground : Color.foreground
+    return root.bar ? root.bar.foreground : Commons.Color.foreground
   }
 
   // Cute agent-flavored phrases shown in the hero status line, rotated on a
@@ -605,8 +606,8 @@ Panel {
   SequentialAnimation {
     id: phraseSwap
     PropertyAnimation {
-      target: heroStatus; property: "opacity"
-      to: 0.0; duration: 180; easing.type: Easing.OutQuad
+      target: panel.loadedContent ? panel.loadedContent.heroStatus : null; property: "opacity"
+      to: 0.0; duration: Style.duration(180); easing.type: Easing.OutQuad
     }
     ScriptAction {
       script: {
@@ -615,8 +616,8 @@ Panel {
       }
     }
     PropertyAnimation {
-      target: heroStatus; property: "opacity"
-      to: 1.0; duration: 260; easing.type: Easing.InQuad
+      target: panel.loadedContent ? panel.loadedContent.heroStatus : null; property: "opacity"
+      to: 1.0; duration: Style.duration(260); easing.type: Easing.InQuad
     }
   }
 
@@ -628,7 +629,7 @@ Panel {
     function onRotatingPhrasesChanged() {
       if (!root.rotatingPhrases) {
         phraseSwap.stop()
-        heroStatus.opacity = 1.0
+        if (panel.loadedContent) panel.loadedContent.heroStatus.opacity = 1.0
       }
     }
   }
@@ -654,13 +655,15 @@ Panel {
     owner: root
     bar: root.bar
     open: root.opened && root.batteryPresent
-    focusTarget: keyCatcher
+    focusTarget: panel.loadedContent
     contentWidth: panel.fittedContentWidth(Style.space(420))
-    contentHeight: panel.fittedContentHeight(column.implicitHeight)
+    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
-    PanelKeyCatcher {
+    content: PanelKeyCatcher {
       id: keyCatcher
+      property alias heroStatus: heroStatus
       anchors.fill: parent
+      implicitHeight: column.implicitHeight
       onMoveRequested: function(dx, dy) {
         if (!root.cursorActive) { root.cursorActive = true; return }
         if (dx !== 0) root.selectProfileByDelta(dx)
@@ -1047,7 +1050,7 @@ Panel {
             elide: Text.ElideRight
             textFormat: Text.PlainText
             text: root.gfxLastError
-            color: Color.urgent
+            color: Commons.Color.urgent
             font.family: root.bar.fontFamily
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -1167,7 +1170,7 @@ Panel {
                   text: modelData.stateText !== "" ? modelData.stateText : ((modelData.value || "—") + "°C")
                   opacity: modelData.stateText !== "" ? 0.55 : 1.0
                   color: modelData.stateText !== "" ? root.bar.foreground
-                         : Model.numeric(modelData.value) >= 80 ? Color.urgent
+                         : Model.numeric(modelData.value) >= 80 ? Commons.Color.urgent
                          : Model.numeric(modelData.value) >= 60 ? Qt.rgba(0.9, 0.7, 0.2, 1)
                          : root.bar.foreground
                   font.family: root.bar.fontFamily
